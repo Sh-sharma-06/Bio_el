@@ -1,0 +1,19 @@
+[project]
+name = "penguin-workload-api"
+version = "0.1.0"
+requires-python = "==3.14.*"
+dependencies = [
+    "fastapi==0.168.1",
+    "pydantic==2.14.4",
+    "uvicorn==0.57.0",
+    "websockets==17.4",
+]
+
+[project.optional-dependencies]
+test = ["httpx==0.29.0", "pytest==9.2.0"]
+
+[tool.setuptools.packages.find]
+include = ["backend.app*", "backend.sim*"]
+
+[tool.setuptools.package-data]
+"backend.app" = ["dashboard.html"]

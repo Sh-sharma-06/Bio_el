@@ -1,0 +1,27 @@
+﻿<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Server temperatures | Penguin simulation</title>
+<style>
+:root{font-family:"Segoe UI",sans-serif;color:#182d38;background:#edf3f5}main{max-width:920px;margin:7vh auto;padding:24px}
+h1{font-size:clamp(26px,5vw,44px);margin:.3em 0}button{font:inherit;padding:8px 18px;background:white;border:1px solid #82949c;border-radius:5px;cursor:pointer}button:first-child{background:#185952;color:white}
+section{overflow:auto;background:white;border-radius:7px;padding:12px}table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:10px;white-space:nowrap;border-bottom:1px solid #dae4e7}th:first-child,td:first-child{text-align:left}nav{display:flex;gap:8px;margin:18px 0}
+</style><main><h1>Server temperatures</h1><p id="status" aria-live="polite">Connecting…</p>
+<nav aria-label="Simulation controls"><button>Start</button><button>Stop</button><button>Step</button><button>Reset</button></nav>
+<section><table><thead><tr><th>Server</th><th>Temp °C</th><th>CPU %</th><th>Load</th><th>Health</th><th>Hard jobs</th></tr></thead><tbody></tbody></table></section><p id="wave"></p><a href="/docs">API documentation</a></main>
+<script>
+const statusLine=document.querySelector('#status');
+function draw(s){
+ const values=s.servers.map(v=>[v.id,v.temp.toFixed(1),v.cpu,v.load,v.health,v.hard_exposure]);
+ const body=document.querySelector('tbody');body.replaceChildren();
+ for(const row of values){const tr=body.insertRow();for(const val of row)tr.insertCell().textContent=val}
+ statusLine.textContent=s.scheduler+' · Round '+s.round+' · '+(s.running?'Running':'Paused')+(s.saturated?' · Saturated':'');
+ document.querySelector('#wave').textContent='Transfers proposed: '+s.transfers_proposed+' · Blocked by guard: '+s.transfers_blocked;
+}
+for(const btn of document.querySelectorAll('button'))btn.onclick=async()=>{
+ const res=await fetch('/sim/'+btn.textContent.toLowerCase(),{method:'POST'});const data=await res.json();
+ if(res.ok)draw(data);else statusLine.textContent=data.detail
+};
+const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/state');
+ws.onopen=async()=>draw(await (await fetch('/sim/state')).json());ws.onmessage=e=>draw(JSON.parse(e.data));
+ws.onclose=()=>{statusLine.textContent='Disconnected. Reload to reconnect.'};
+</script></html>

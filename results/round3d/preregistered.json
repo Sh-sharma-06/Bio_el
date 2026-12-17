@@ -1,0 +1,28 @@
+{
+  "mode": "lifetime",
+  "rounds": 100,
+  "first_seed": 1000,
+  "last_seed": 1199,
+  "cells_D_arrivals_probability": {
+    "old": [[5, 1, 0.3], [5, 2, 0.2], [6, 1, 0.5], [4, 2, 0.3]],
+    "new": [[3, 2, 0.4], [5, 1, 0.2], [6, 2, 0.3], [4, 3, 0.2]]
+  },
+  "candidates": {
+    "Full": {"guard": false, "w3": 1, "T": 3},
+    "WaveOff": {"guard": false, "w3": 1, "T": null},
+    "ExposureOff": {"guard": false, "w3": 0, "T": 3},
+    "Guarded": {"guard": true, "w3": 1, "T": 3},
+    "GuardedZeroT2": {"guard": true, "w3": 0, "T": 2}
+  },
+  "sensitivity_only": {
+    "GuardedZeroT1": {"guard": true, "w3": 0, "T": 1},
+    "GuardedZeroT3": {"guard": true, "w3": 0, "T": 3}
+  },
+  "references": ["ThermalAware", "RoundRobin"],
+  "metrics": ["max_peak_temp_c", "overheating_events", "degree_rounds_above_65", "mean_spread_c", "hard_exposure_fairness"],
+  "protocol": "For every cell and seed, replay identical arrivals for all policies. Use the existing five servers, physics and default scheduler settings except for the listed overrides.",
+  "skip": "Exclude the entire cell if any evaluated configuration has a mean temperature over all servers, rounds and seeds strictly greater than 90 C.",
+  "analysis": "Compute signed policy minus reference differences within seed. Use pointwise two-sided paired t intervals (199 df). Count cell wins/ties/losses separately within old and new sets. Tie includes intervals touching zero. Higher fairness and lower thermal metrics are favorable.",
+  "guard_log": "Count proposals considered on the actual guarded trajectory minus transfers accepted per run, including the final round.",
+  "demo_selection": "Among the five primary candidates, minimize mean degree-rounds above 65 across valid cells with equal cell weights. Break an exact tie by lower mean max peak, then higher mean Jain fairness. Report tradeoffs against alternatives."
+}
