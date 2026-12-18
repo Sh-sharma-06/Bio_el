@@ -17,12 +17,14 @@ export function TaskLifecycle({state, config, onToggleManualOnly, busy}) {
   const queue = state.queue ?? []
   const tracked = state.tracked_tasks ?? []
   const manualOnly = config?.arrivals_per_round === 0
+  const reasonById = new Map((state.recent_assignments ?? []).map(r => [r.task.id, r.reason]))
 
   return (
     <article className="panel lifecycle">
       <header className="panelhead">
         <h2><Activity size={16}/> Queued task journey &amp; shifts</h2>
         <div className="controls">
+          {tracked.length > 0 && <span className="micro">{tracked.length} tracked · scroll</span>}
           <span className={'state-pill ' + (manualOnly ? 'assigned' : 'free')}>
             {manualOnly ? 'Manual queue only · 0 random' : `Random arrivals: ${config?.arrivals_per_round ?? 2}/round`}
           </span>
@@ -56,6 +58,9 @@ export function TaskLifecycle({state, config, onToggleManualOnly, busy}) {
             const shifted = t.movements.some(m => !m.blocked_by_guard)
             const activeHoldings = Object.entries(t.holdings ?? {})
             const riseSign = t.temp_rise >= 0 ? '+' : ''
+            const choiceReason = reasonById.get(t.id) ?? (
+              `${t.kind === 'hard' ? 'Heavy/hard' : 'Light/easy'} task (${t.load} u) assigned to ${serverTag(t.assigned_server)} at ${degrees(t.initial_temp)} under ${state.scheduler} policy.`
+            )
             return (
               <section key={t.id} className={'lifecycle-card ' + (t.status === 'working' ? 'is-working' : '')}>
                 <div className="lifecycle-top">
@@ -105,6 +110,9 @@ export function TaskLifecycle({state, config, onToggleManualOnly, busy}) {
                       <span>{t.status === 'working' ? 'No shift yet (waves run every T rounds when > 55 °C)' : 'Completed without needing a shift'}</span>
                     )}
                   </div>
+                </div>
+                <div className="lifecycle-reason">
+                  <b>Why {serverTag(t.assigned_server)} was chosen:</b> {choiceReason}
                 </div>
               </section>
             )

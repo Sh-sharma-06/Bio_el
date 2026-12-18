@@ -33,3 +33,7 @@ npm run test:e2e
 The smoke test starts isolated Uvicorn and Vite processes on ports 8013 and 5183, starts the clock, observes round 10, and checks the comparison panel. An existing Chromium or Chrome installation can be selected through the PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH environment variable. Keep the backend virtual environment active in this terminal.
 
 In Task Queue, enter a task name, load, duration in simulation rounds and optional details. Queue as many tasks as needed, then start the clock or step through assignments. Live Simulation shows the latest placement, the five candidate readings, and the predicted and observed temperatures.
+
+## Hardware tab
+
+The **Hardware** tab (`frontend/src/hardware/HardwareTab.jsx` and `frontend/src/hardware/hardware.css`) renders a simulated hardware-in-the-loop (HIL) circuit driven read-only by the live `/ws/state` stream and `/sim/config` (temperatures come from the software simulator, not physical sensors). It visualizes an ESP32 DevKit, a dynamic WS2812 LED ring sized to `servers.length` with animated executed/blocked transfer arrows, an SSD1306 OLED status readout, a ≥ 65 °C overheat buzzer alarm, read-only Guard toggle and `T` potentiometer indicators, and Easy/Hard task buttons wired to `POST /sim/tasks` alongside `Start`/`Pause`/`Step`, plus a wiring table, algorithm summary, and bill of materials.

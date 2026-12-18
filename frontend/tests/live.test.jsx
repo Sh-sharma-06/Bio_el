@@ -86,3 +86,39 @@ test('shows queued task working state, temp rise, and rotation shift in lifecycl
  expect(screen.getByText(/35\.0 °C → 56\.4 °C \(\+21\.4 °C\)/)).toBeTruthy()
  expect(screen.getByText(/SRV–01 \(40u\) \+ SRV–02 \(40u\)/)).toBeTruthy()
 })
+test('live simulation threshold triggers buzzer alert when mean temp crosses threshold',async()=>{
+ let socket
+ vi.stubGlobal('WebSocket',class {constructor(){socket=this} close(){}})
+ const frameHot={round:3,scheduler:'penguin',running:false,mean_temp:51.5,servers:Array.from({length:10},(_,i)=>({id:i+1,temp:51.5,cpu:20,load:20,health:'Healthy',hard_exposure:1})),
+  incoming_tasks:[],transfers:[],transfers_proposed:0,transfers_blocked:0,rotation_event:false,saturated:false,round_assignments:[],recent_assignments:[],queue:[],heat_per_load_unit:0.2,tracked_tasks:[]}
+ const data={'/sim/state':frameHot,'/sim/config':config,'/sim/presets':{schedulers:{recommended:config},workloads:{stress:{task_lifetime:4}}},'/experiments/latest':{metrics:['max_peak'],cells:[],results:[],caveats:[]}}
+ vi.stubGlobal('fetch',vi.fn(async path=>({ok:true,json:async()=>data[path]})))
+ render(<App/>)
+ await act(async()=>socket.onopen())
+ fireEvent.click(screen.getByRole('button',{name:'Live Simulation'}))
+ fireEvent.click(screen.getByRole('button',{name:'50°C'}))
+ expect(screen.getByText(/Mean temperature 51\.5 °C crossed threshold 50\.0 °C — buzzer ringing!/)).toBeTruthy()
+})
+test('hardware tab renders 20x4 I2C LCD screen and DS18B20 sensor connections',async()=>{
+ let socket
+ vi.stubGlobal('WebSocket',class {constructor(){socket=this} close(){}})
+ const hwFrame={round:4,scheduler:'penguin',running:false,mean_temp:44.5,servers:Array.from({length:10},(_,i)=>({id:i+1,temp:40+i,cpu:i*5,load:i*5,health:i>=8?'Warning':'Healthy',hard_exposure:0})),
+  incoming_tasks:[],transfers:[],transfers_proposed:0,transfers_blocked:0,rotation_event:false,saturated:false,round_assignments:[],recent_assignments:[],queue:[],heat_per_load_unit:0.2,tracked_tasks:[]}
+ const data={'/sim/state':hwFrame,'/sim/config':config,'/sim/presets':{schedulers:{recommended:config},workloads:{stress:{task_lifetime:4}}},'/experiments/latest':{metrics:['max_peak'],cells:[],results:[],caveats:[]}}
+ vi.stubGlobal('fetch',vi.fn(async path=>({ok:true,json:async()=>data[path]})))
+ render(<App/>)
+ await act(async()=>socket.onopen())
+ fireEvent.click(screen.getByRole('button',{name:'Hardware'}))
+ expect(screen.getByText(/20×4 I²C LCD SCREEN \(0x27\)/)).toBeTruthy()
+ expect(screen.getByText(/R004 MEAN:44\.5C/)).toBeTruthy()
+ expect(screen.getByText(/PEAK:S10 49\.0C/)).toBeTruthy()
+ expect(screen.getByText(/CONNECTED THERMAL SENSORS — 10× DS18B20 PROBES/)).toBeTruthy()
+ expect(screen.getByText('S1 Probe')).toBeTruthy()
+ expect(screen.getByText('S10 Probe')).toBeTruthy()
+ expect(screen.getByText('4.7 kΩ Pull-Up')).toBeTruthy()
+ expect(screen.getByText('DHT22 Ambient')).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:/LCD Page \(1\/3\)/}))
+ expect(screen.getByText(/POL:PENGUIN/)).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:/LCD Page \(2\/3\)/}))
+ expect(screen.getByText(/1W BUS: GPIO4/)).toBeTruthy()
+})
