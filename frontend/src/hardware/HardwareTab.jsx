@@ -112,10 +112,10 @@ export default function HardwareTab({
   }
 
   // Dynamic ring coordinates computed from streamed server count (s.servers.length)
-  const cx = 785
+  const cx = 787
   const cy = 286
-  const ringR = count > 6 ? 106 : 96
-  const labelR = ringR + 26
+  const ringR = count > 6 ? 104 : 94
+  const labelR = ringR + 25
   const ledR = count > 6 ? 12 : 15
   const coords = Object.fromEntries(
     servers.map((srv, idx) => {
@@ -135,7 +135,7 @@ export default function HardwareTab({
   // Potentiometer dial angle mapped across T = 1..20
   const clampedT = Math.max(1, Math.min(20, Number(periodT) || 1))
   const potAngle = (-135 + ((clampedT - 1) / 19) * 270) * (Math.PI / 180)
-  const potX = 480 + 15 * Math.sin(potAngle)
+  const potX = 472 + 15 * Math.sin(potAngle)
   const potY = 438 - 15 * Math.cos(potAngle)
 
   const oledCols = count > 5 ? 2 : 1
@@ -177,8 +177,8 @@ export default function HardwareTab({
     ['5 V / 3.3 V Rail + Common GND', 'VIN (5 V) / 3V3 / GND', 'Power Supply', 'Powers ESP32 DevKit, 20×4 LCD, WS2812 ring, OLED & sensor bus'],
   ]
 
-  const sensorGridX = 46
-  const sensorGridW = 888
+  const sensorGridX = 64
+  const sensorGridW = 870
   const slotW = sensorGridW / Math.max(1, count || 1)
 
   return (
@@ -281,71 +281,89 @@ export default function HardwareTab({
             </text>
 
             {/* Power & GND wires */}
-            <path d="M 359 60 L 359 108" className="hw-wire hw-wire-power" />
-            <path d="M 785 60 L 785 78" className="hw-wire hw-wire-power" />
+            <path d="M 336 60 L 336 108" className="hw-wire hw-wire-power" />
+            <path d="M 374 60 L 374 108" className="hw-wire hw-wire-gnd" />
+            <path d="M 787 60 L 787 78" className="hw-wire hw-wire-power" />
             <path d="M 124 60 L 124 78" className="hw-wire hw-wire-power" />
             <path d="M 230 60 L 230 246 L 224 246" className="hw-wire hw-wire-power" />
 
             {/* Shared I2C Bus (ESP32 GPIO 21/22 -> OLED 0x3C & LCD 0x27) */}
-            <path d="M 286 210 L 256 210" className="hw-wire hw-wire-data" />
-            <path d="M 256 210 L 256 138 L 224 138" className="hw-wire hw-wire-data" />
-            <path d="M 256 210 L 256 296 L 224 296" className="hw-wire hw-wire-data" />
+            <path d="M 282 210 L 253 210" className="hw-wire hw-wire-data" />
+            <path d="M 253 210 L 253 138 L 224 138" className="hw-wire hw-wire-data" />
+            <path d="M 253 210 L 253 296 L 224 296" className="hw-wire hw-wire-data" />
 
             {/* WS2812 Ring Data Line (GPIO 16) */}
-            <path d="M 432 185 L 614 185" className="hw-wire hw-wire-data" />
+            <path d="M 424 185 L 618 185" className="hw-wire hw-wire-data" />
 
             {/* Piezo Buzzer Alarm Line (GPIO 25) */}
-            <path d="M 432 126 L 478 126" className="hw-wire hw-wire-alarm" />
+            <path d="M 424 126 L 482 126" className="hw-wire hw-wire-alarm" />
 
-            {/* Sensor Hub Feeds: 3.3V + GPIO 4 (1-Wire DQ) + GPIO 17 (DHT22 Ambient) */}
-            <path d="M 432 248 L 504 248" className="hw-wire hw-wire-power" />
-            <path d="M 432 290 L 605 290 L 605 570 L 46 570" className="hw-wire hw-wire-sensor" />
-            <path d="M 432 338 L 478 338" className="hw-wire hw-wire-sensor" />
+            {/* ESP32 -> Sensor Hub Feeds: 3.3V, GPIO 4 (1-Wire DQ), GPIO 17 (DHT22), GND */}
+            <path d="M 424 248 L 482 248" className="hw-wire hw-wire-power" />
+            <path d="M 424 290 L 482 290" className="hw-wire hw-wire-sensor" />
+            <path d="M 424 330 L 482 330" className="hw-wire hw-wire-sensor" />
+            <path d="M 424 358 L 482 358" className="hw-wire hw-wire-gnd" />
+
+            {/* Sensor Hub -> DS18B20 3-Wire Bus Conduit (3.3V, DQ, GND) */}
+            <path d="M 586 248 L 594 248 L 594 508" className="hw-wire hw-wire-power" />
+            <path d="M 586 290 L 601 290 L 601 508" className="hw-wire hw-wire-sensor" />
+            <path d="M 586 358 L 608 358 L 608 508" className="hw-wire hw-wire-gnd" />
 
             {/* Bottom GPIO Controls */}
-            <path d="M 304 372 L 304 384 L 88 384 L 88 404" className="hw-wire" />
-            <path d="M 324 372 L 324 394 L 228 394 L 228 404" className="hw-wire" />
-            <path d="M 368 372 L 368 404" className="hw-wire" />
-            <path d="M 408 372 L 408 388 L 520 388 L 520 404" className="hw-wire" />
+            <path d="M 300 372 L 300 384 L 88 384 L 88 404" className="hw-wire" />
+            <path d="M 320 372 L 320 394 L 228 394 L 228 404" className="hw-wire" />
+            <path d="M 364 372 L 364 404" className="hw-wire" />
+            <path d="M 404 372 L 404 388 L 511 388 L 511 404" className="hw-wire" />
 
             {/* Terminal & junction dots */}
             {[
-              [359, 60, '#dc2626'], [359, 108, '#dc2626'],
-              [785, 60, '#dc2626'], [785, 78, '#dc2626'],
+              [336, 60, '#dc2626'], [336, 108, '#dc2626'],
+              [374, 60, '#64748b'], [374, 108, '#64748b'],
+              [787, 60, '#dc2626'], [787, 78, '#dc2626'],
               [124, 60, '#dc2626'], [124, 78, '#dc2626'],
               [230, 60, '#dc2626'], [224, 246, '#dc2626'],
-              [432, 248, '#dc2626'], [504, 248, '#dc2626'],
-              [286, 210, '#0284c7'], [256, 210, '#0284c7'], [224, 138, '#0284c7'], [224, 296, '#0284c7'],
-              [432, 185, '#0284c7'], [614, 185, '#0284c7'],
-              [432, 126, '#d97706'], [478, 126, '#d97706'],
-              [432, 290, '#059669'], [605, 570, '#059669'],
-              [432, 338, '#059669'], [478, 338, '#059669'],
-              [304, 372, '#4f46e5'], [88, 404, '#4f46e5'],
-              [324, 372, '#4f46e5'], [228, 404, '#4f46e5'],
-              [368, 372, '#4f46e5'], [368, 404, '#4f46e5'],
-              [408, 372, '#4f46e5'], [520, 404, '#4f46e5'],
+              [424, 248, '#dc2626'], [482, 248, '#dc2626'], [586, 248, '#dc2626'], [594, 508, '#dc2626'],
+              [282, 210, '#0284c7'], [253, 210, '#0284c7'], [224, 138, '#0284c7'], [224, 296, '#0284c7'],
+              [424, 185, '#0284c7'], [618, 185, '#0284c7'],
+              [424, 126, '#d97706'], [482, 126, '#d97706'],
+              [424, 290, '#059669'], [482, 290, '#059669'], [586, 290, '#059669'], [601, 508, '#059669'],
+              [424, 330, '#059669'], [482, 330, '#059669'],
+              [424, 358, '#64748b'], [482, 358, '#64748b'], [586, 358, '#64748b'], [608, 508, '#64748b'],
+              [300, 372, '#4f46e5'], [88, 404, '#4f46e5'],
+              [320, 372, '#4f46e5'], [228, 404, '#4f46e5'],
+              [364, 372, '#4f46e5'], [364, 404, '#4f46e5'],
+              [404, 372, '#4f46e5'], [511, 404, '#4f46e5'],
             ].map(([dx, dy, fill], idx) => (
               <circle key={idx} cx={dx} cy={dy} r="3.8" fill={fill} className="hw-pin-dot" />
             ))}
 
             {/* Wire callout badges */}
-            <rect x="320" y="74" width="78" height="18" rx="4" className="hw-wire-badge" />
-            <text x="359" y="86" textAnchor="middle" className="hw-sublabel">5V / VIN</text>
+            <rect x="303" y="75" width="54" height="17" rx="4" className="hw-wire-badge" />
+            <text x="330" y="87" textAnchor="middle" className="hw-sublabel">5V/VIN</text>
 
-            <rect x="215" y="201" width="82" height="18" rx="4" className="hw-wire-badge" />
-            <text x="256" y="213" textAnchor="middle" className="hw-sublabel">SDA:21 / SCL:22</text>
+            <rect x="360" y="75" width="36" height="17" rx="4" className="hw-wire-badge" />
+            <text x="378" y="87" textAnchor="middle" className="hw-sublabel">GND</text>
 
-            <rect x="428" y="117" width="54" height="17" rx="4" className="hw-wire-badge" />
-            <text x="455" y="129" textAnchor="middle" className="hw-sublabel">GPIO 25</text>
+            <rect x="212" y="201" width="82" height="18" rx="4" className="hw-wire-badge" />
+            <text x="253" y="213" textAnchor="middle" className="hw-sublabel">SDA:21 / SCL:22</text>
 
-            <rect x="480" y="176" width="90" height="18" rx="4" className="hw-wire-badge" />
-            <text x="525" y="188" textAnchor="middle" className="hw-sublabel">GPIO 16 (DIN)</text>
+            <rect x="429" y="117" width="48" height="17" rx="4" className="hw-wire-badge" />
+            <text x="453" y="129" textAnchor="middle" className="hw-sublabel">GPIO 25</text>
 
-            <rect x="428" y="281" width="54" height="17" rx="4" className="hw-wire-badge" />
-            <text x="455" y="293" textAnchor="middle" className="hw-sublabel">GPIO 4</text>
+            <rect x="488" y="176" width="90" height="18" rx="4" className="hw-wire-badge" />
+            <text x="533" y="188" textAnchor="middle" className="hw-sublabel">GPIO 16 (DIN)</text>
 
-            <rect x="428" y="329" width="54" height="17" rx="4" className="hw-wire-badge" />
-            <text x="455" y="341" textAnchor="middle" className="hw-sublabel">GPIO 17</text>
+            <rect x="433" y="239" width="40" height="17" rx="4" className="hw-wire-badge" />
+            <text x="453" y="251" textAnchor="middle" className="hw-sublabel">3.3V</text>
+
+            <rect x="429" y="281" width="48" height="17" rx="4" className="hw-wire-badge" />
+            <text x="453" y="293" textAnchor="middle" className="hw-sublabel">GPIO 4</text>
+
+            <rect x="429" y="321" width="48" height="17" rx="4" className="hw-wire-badge" />
+            <text x="453" y="333" textAnchor="middle" className="hw-sublabel">GPIO 17</text>
+
+            <rect x="433" y="349" width="40" height="17" rx="4" className="hw-wire-badge" />
+            <text x="453" y="361" textAnchor="middle" className="hw-sublabel">GND</text>
 
             <rect x="132" y="375" width="58" height="17" rx="4" className="hw-wire-badge" />
             <text x="161" y="387" textAnchor="middle" className="hw-sublabel">GPIO 32</text>
@@ -353,11 +371,11 @@ export default function HardwareTab({
             <rect x="242" y="385" width="58" height="17" rx="4" className="hw-wire-badge" />
             <text x="271" y="397" textAnchor="middle" className="hw-sublabel">GPIO 33</text>
 
-            <rect x="339" y="379" width="58" height="17" rx="4" className="hw-wire-badge" />
-            <text x="368" y="391" textAnchor="middle" className="hw-sublabel">GPIO 27</text>
+            <rect x="335" y="379" width="58" height="17" rx="4" className="hw-wire-badge" />
+            <text x="364" y="391" textAnchor="middle" className="hw-sublabel">GPIO 27</text>
 
-            <rect x="444" y="379" width="58" height="17" rx="4" className="hw-wire-badge" />
-            <text x="473" y="391" textAnchor="middle" className="hw-sublabel">GPIO 34</text>
+            <rect x="434" y="379" width="58" height="17" rx="4" className="hw-wire-badge" />
+            <text x="463" y="391" textAnchor="middle" className="hw-sublabel">GPIO 34</text>
 
             {/* SSD1306 OLED Display (0x3C) */}
             <g>
@@ -434,23 +452,23 @@ export default function HardwareTab({
 
             {/* ESP32 DevKit V1 Controller */}
             <g>
-              <rect x="286" y="108" width="146" height="264" rx="10" className="hw-mcu" />
-              <text x="359" y="124" textAnchor="middle" className="hw-label">ESP32 DevKit V1</text>
-              <text x="359" y="136" textAnchor="middle" className="hw-purpose">Central HIL controller</text>
+              <rect x="282" y="108" width="142" height="264" rx="10" className="hw-mcu" />
+              <text x="353" y="124" textAnchor="middle" className="hw-label">ESP32 DevKit V1</text>
+              <text x="353" y="136" textAnchor="middle" className="hw-purpose">Central HIL controller</text>
               <image
                 href="/esp32-devkit.png"
-                x="311"
+                x="305"
                 y="141"
                 width="96"
                 height="176"
                 preserveAspectRatio="xMidYMid meet"
               />
-              <circle cx="419" cy="120" r="4.5" fill={state?.running ? '#22c55e' : '#f59e0b'} />
-              <rect x="294" y="322" width="130" height="40" rx="5" className="hw-board" />
-              <text x="359" y="338" textAnchor="middle" className="hw-sublabel">
+              <circle cx="411" cy="120" r="4.5" fill={state?.running ? '#22c55e' : '#f59e0b'} />
+              <rect x="290" y="322" width="126" height="40" rx="5" className="hw-board" />
+              <text x="353" y="338" textAnchor="middle" className="hw-sublabel">
                 {state?.scheduler ?? 'penguin'} · Mean {meanTemp.toFixed(1)}°
               </text>
-              <text x="359" y="353" textAnchor="middle" className="hw-purpose">
+              <text x="353" y="353" textAnchor="middle" className="hw-purpose">
                 Threshold: {meanThreshold.toFixed(1)} °C
               </text>
             </g>
@@ -464,36 +482,41 @@ export default function HardwareTab({
               onClick={triggerTestBuzzer}
               onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && triggerTestBuzzer()}
             >
-              <rect x="478" y="78" width="118" height="88" rx="8" className="hw-board" />
+              <rect x="482" y="78" width="104" height="88" rx="8" className="hw-board" />
               {alarmOn && (
                 <>
-                  <circle cx="537" cy="110" r="21" className="hw-buzzer-pulse" />
-                  <path d="M 513 100 Q 505 110 513 120 M 506 95 Q 495 110 506 125" className="hw-sound-wave" />
-                  <path d="M 561 100 Q 569 110 561 120 M 568 95 Q 579 110 568 125" className="hw-sound-wave" />
+                  <circle cx="534" cy="110" r="21" className="hw-buzzer-pulse" />
+                  <path d="M 510 100 Q 502 110 510 120 M 503 95 Q 492 110 503 125" className="hw-sound-wave" />
+                  <path d="M 558 100 Q 566 110 558 120 M 565 95 Q 576 110 565 125" className="hw-sound-wave" />
                 </>
               )}
               <circle
-                cx="537"
+                cx="534"
                 cy="110"
                 r="14"
                 fill={alarmOn ? '#ef4444' : 'var(--panel)'}
                 stroke={alarmOn ? '#fca5a5' : 'var(--line)'}
                 strokeWidth="2"
               />
-              <circle cx="537" cy="110" r="5" fill={alarmOn ? '#fef2f2' : 'var(--sub)'} />
-              <text x="537" y="140" textAnchor="middle" className="hw-label">
+              <circle cx="534" cy="110" r="5" fill={alarmOn ? '#fef2f2' : 'var(--sub)'} />
+              <text x="534" y="140" textAnchor="middle" className="hw-label">
                 {testRing ? 'RINGING!' : meanCrossed ? `RING (≥${meanThreshold}°)` : overheating.length ? `ALARM (${overheating.length})` : 'Buzzer: QUIET'}
               </text>
-              <text x="537" y="154" textAnchor="middle" className="hw-purpose">
+              <text x="534" y="154" textAnchor="middle" className="hw-purpose">
                 Mean ≥ {meanThreshold.toFixed(0)}° or ≥ 65°
               </text>
             </g>
 
             {/* 1-Wire & Ambient Sensor Interface Hub */}
             <g>
-              <rect x="478" y="204" width="118" height="168" rx="8" className="hw-board" />
-              <text x="537" y="221" textAnchor="middle" className="hw-label">SENSOR HUB</text>
-              <text x="537" y="233" textAnchor="middle" className="hw-purpose">1-Wire + Ambient</text>
+              <rect x="482" y="204" width="104" height="168" rx="8" className="hw-board" />
+              <text x="534" y="220" textAnchor="middle" className="hw-label">SENSOR HUB</text>
+              <text x="534" y="232" textAnchor="middle" className="hw-purpose">1-Wire + Ambient</text>
+
+              {/* Continuous 3.3V, 1-Wire DQ (GPIO 4), and GND internal bus lines */}
+              <line x1="482" y1="248" x2="586" y2="248" className="hw-wire hw-wire-power" />
+              <line x1="482" y1="290" x2="586" y2="290" className="hw-wire hw-wire-sensor" />
+              <line x1="482" y1="358" x2="586" y2="358" className="hw-wire hw-wire-gnd" />
 
               {/* 4.7kOhm pull-up resistor between 3.3V (y=248) and GPIO 4 DQ (y=290) */}
               <path
@@ -503,23 +526,31 @@ export default function HardwareTab({
                 strokeWidth="2"
                 strokeLinejoin="round"
               />
-              <path d="M 478 290 L 596 290" className="hw-wire hw-wire-sensor" />
-              <circle cx="504" cy="290" r="3.5" fill="#059669" className="hw-pin-dot" />
-              <text x="548" y="253" textAnchor="middle" className="hw-sublabel">3.3V</text>
-              <text x="550" y="272" textAnchor="middle" className="hw-sublabel">4.7 kΩ Pull-Up</text>
-              <text x="550" y="284" textAnchor="middle" className="hw-purpose">→ 1-Wire DQ</text>
+              <circle cx="504" cy="248" r="3.4" fill="#dc2626" className="hw-pin-dot" />
+              <circle cx="504" cy="290" r="3.4" fill="#059669" className="hw-pin-dot" />
+              <text x="543" y="263" textAnchor="middle" className="hw-sublabel">4.7 kΩ Pull-Up</text>
+              <text x="543" y="276" textAnchor="middle" className="hw-purpose">3.3V → DQ</text>
+
+              {/* DHT22 Ambient Power (3.3V + GND) & Data (GPIO 17) */}
+              <path d="M 575 248 L 575 316 L 569 316" className="hw-wire hw-wire-power" />
+              <line x1="482" y1="330" x2="493" y2="330" className="hw-wire hw-wire-sensor" />
+              <path d="M 569 343 L 575 343 L 575 358" className="hw-wire hw-wire-gnd" />
+              <circle cx="575" cy="248" r="3.2" fill="#dc2626" className="hw-pin-dot" />
+              <circle cx="575" cy="358" r="3.2" fill="#64748b" className="hw-pin-dot" />
 
               {/* DHT22 Ambient Baseline Reference Sensor */}
-              <rect x="488" y="308" width="98" height="54" rx="5" fill="var(--panel)" stroke="var(--line)" strokeWidth="1.2" />
-              <circle cx="500" cy="322" r="3.5" fill="#2dd4bf" />
-              <text x="541" y="325" textAnchor="middle" className="hw-sublabel">DHT22 Ambient</text>
-              <text x="537" y="341" textAnchor="middle" className="hw-label">35.0 °C Ref</text>
-              <text x="537" y="354" textAnchor="middle" className="hw-purpose">GPIO 17 · 3.3V</text>
+              <rect x="493" y="303" width="76" height="48" rx="5" fill="var(--panel)" stroke="var(--line)" strokeWidth="1.2" />
+              <circle cx="493" cy="330" r="3.2" fill="#059669" className="hw-pin-dot" />
+              <circle cx="569" cy="316" r="3.0" fill="#dc2626" className="hw-pin-dot" />
+              <circle cx="569" cy="343" r="3.0" fill="#64748b" className="hw-pin-dot" />
+              <text x="531" y="317" textAnchor="middle" className="hw-sublabel">DHT22 Ambient</text>
+              <text x="531" y="332" textAnchor="middle" className="hw-label">35.0 °C Ref</text>
+              <text x="531" y="344" textAnchor="middle" className="hw-purpose">GPIO 17 · 3.3V</text>
             </g>
 
             {/* WS2812 Dynamic N-LED Ring */}
             <g>
-              <rect x="614" y="78" width="342" height="412" rx="14" className="hw-board" />
+              <rect x="618" y="78" width="338" height="412" rx="14" className="hw-board" />
               <text x={cx} y="100" textAnchor="middle" className="hw-label">
                 WS2812 {count}-LED RING (HUDDLE)
               </text>
@@ -634,31 +665,31 @@ export default function HardwareTab({
             </g>
 
             <g>
-              <rect x="304" y="404" width="128" height="86" rx="8" className="hw-board" />
-              <rect x="346" y="421" width="44" height="22" rx="11" fill={guardOn ? '#22c55e' : '#64748b'} />
-              <circle cx={guardOn ? 379 : 357} cy="432" r="8" fill="#f8fafc" />
-              <text x="368" y="460" textAnchor="middle" className="hw-label">
+              <rect x="304" y="404" width="120" height="86" rx="8" className="hw-board" />
+              <rect x="342" y="421" width="44" height="22" rx="11" fill={guardOn ? '#22c55e' : '#64748b'} />
+              <circle cx={guardOn ? 375 : 353} cy="432" r="8" fill="#f8fafc" />
+              <text x="364" y="460" textAnchor="middle" className="hw-label">
                 Guard: {guardOn ? 'ON' : 'OFF'}
               </text>
-              <text x="368" y="473" textAnchor="middle" className="hw-purpose">
+              <text x="364" y="473" textAnchor="middle" className="hw-purpose">
                 Downhill heat safety
               </text>
-              <text x="368" y="484" textAnchor="middle" className="hw-sublabel">
+              <text x="364" y="484" textAnchor="middle" className="hw-sublabel">
                 GPIO 27 (read-only)
               </text>
             </g>
 
             <g>
-              <rect x="444" y="404" width="152" height="86" rx="8" className="hw-board" />
-              <circle cx="480" cy="438" r="18" fill="var(--panel)" stroke="var(--mint)" strokeWidth="2" />
-              <line x1="480" y1="438" x2={potX} y2={potY} stroke="var(--mint)" strokeWidth="2.5" strokeLinecap="round" />
-              <circle cx="480" cy="438" r="3.5" fill="var(--mint)" />
-              <text x="546" y="434" textAnchor="middle" className="hw-label">T = {periodT}</text>
-              <text x="546" y="447" textAnchor="middle" className="hw-sublabel">rounds</text>
-              <text x="520" y="473" textAnchor="middle" className="hw-purpose">
+              <rect x="436" y="404" width="150" height="86" rx="8" className="hw-board" />
+              <circle cx="472" cy="438" r="18" fill="var(--panel)" stroke="var(--mint)" strokeWidth="2" />
+              <line x1="472" y1="438" x2={potX} y2={potY} stroke="var(--mint)" strokeWidth="2.5" strokeLinecap="round" />
+              <circle cx="472" cy="438" r="3.5" fill="var(--mint)" />
+              <text x="538" y="434" textAnchor="middle" className="hw-label">T = {periodT}</text>
+              <text x="538" y="447" textAnchor="middle" className="hw-sublabel">rounds</text>
+              <text x="511" y="473" textAnchor="middle" className="hw-purpose">
                 Sets wave interval T
               </text>
-              <text x="520" y="484" textAnchor="middle" className="hw-sublabel">
+              <text x="511" y="484" textAnchor="middle" className="hw-sublabel">
                 GPIO 34 (read-only)
               </text>
             </g>
@@ -670,20 +701,33 @@ export default function HardwareTab({
                 CONNECTED THERMAL SENSORS — {count || 10}× DS18B20 PROBES (1-WIRE BUS · GPIO 4)
               </text>
               <text x="42" y="544" className="hw-purpose">
-                Each server S1–S{count || 10} connects a DS18B20 probe across shared 3.3V VCC (Red), DQ Data (Teal, 4.7 kΩ pull-up → GPIO 4), and GND (Slate)
+                Shared 3.3V VCC (Red), GPIO 4 DQ + 4.7 kΩ pull-up (Teal), and Common GND (Slate)
               </text>
 
-              {/* Shared 3-wire bus rails */}
-              <line x1="46" y1="559" x2="934" y2="559" className="hw-wire hw-wire-power" />
-              <line x1="46" y1="570" x2="934" y2="570" className="hw-wire hw-wire-sensor" />
-              <line x1="46" y1="581" x2="934" y2="581" className="hw-wire hw-wire-gnd" />
+              {/* Vertical 3-wire bus drops from Sensor Hub into the shared rails */}
+              <line x1="594" y1="508" x2="594" y2="559" className="hw-wire hw-wire-power" />
+              <line x1="601" y1="508" x2="601" y2="570" className="hw-wire hw-wire-sensor" />
+              <line x1="608" y1="508" x2="608" y2="581" className="hw-wire hw-wire-gnd" />
+              <circle cx="594" cy="508" r="3.4" fill="#dc2626" className="hw-pin-dot" />
+              <circle cx="601" cy="508" r="3.4" fill="#059669" className="hw-pin-dot" />
+              <circle cx="608" cy="508" r="3.4" fill="#64748b" className="hw-pin-dot" />
+              <circle cx="594" cy="559" r="3.6" fill="#dc2626" className="hw-pin-dot" />
+              <circle cx="601" cy="570" r="3.6" fill="#059669" className="hw-pin-dot" />
+              <circle cx="608" cy="581" r="3.6" fill="#64748b" className="hw-pin-dot" />
+              <rect x="617" y="514" width="110" height="17" rx="4" className="hw-wire-badge" />
+              <text x="672" y="526" textAnchor="middle" className="hw-sublabel">ESP32 1W BUS IN</text>
 
-              <rect x="30" y="553" width="26" height="11" rx="3" className="hw-wire-badge" />
-              <text x="43" y="561.5" textAnchor="middle" className="hw-sublabel" style={{ fontSize: '7.5px' }}>3.3V</text>
-              <rect x="30" y="564.5" width="26" height="11" rx="3" className="hw-wire-badge" />
-              <text x="43" y="573" textAnchor="middle" className="hw-sublabel" style={{ fontSize: '7.5px' }}>DQ</text>
-              <rect x="30" y="575.5" width="26" height="11" rx="3" className="hw-wire-badge" />
-              <text x="43" y="584" textAnchor="middle" className="hw-sublabel" style={{ fontSize: '7.5px' }}>GND</text>
+              {/* Shared 3-wire bus rails */}
+              <line x1="64" y1="559" x2="934" y2="559" className="hw-wire hw-wire-power" />
+              <line x1="64" y1="570" x2="934" y2="570" className="hw-wire hw-wire-sensor" />
+              <line x1="64" y1="581" x2="934" y2="581" className="hw-wire hw-wire-gnd" />
+
+              <rect x="32" y="553" width="28" height="11" rx="3" className="hw-wire-badge" />
+              <text x="46" y="561.5" textAnchor="middle" className="hw-sublabel" style={{ fontSize: '7.5px' }}>3.3V</text>
+              <rect x="32" y="564.5" width="28" height="11" rx="3" className="hw-wire-badge" />
+              <text x="46" y="573" textAnchor="middle" className="hw-sublabel" style={{ fontSize: '7.5px' }}>DQ</text>
+              <rect x="32" y="575.5" width="28" height="11" rx="3" className="hw-wire-badge" />
+              <text x="46" y="584" textAnchor="middle" className="hw-sublabel" style={{ fontSize: '7.5px' }}>GND</text>
 
               {count === 0 ? (
                 <text x="490" y="638" textAnchor="middle" className="hw-sublabel">
